@@ -1,15 +1,12 @@
-interface Props {
-  compact?: boolean;
-}
-
-export function Logo({ compact }: Props) {
+export function Logo() {
   return (
-    <div className="flex items-center gap-2.5">
-      <div className="relative grid h-8 w-8 place-items-center rounded-[10px] border border-white/15 bg-white/[0.04]">
-        <span className="absolute inset-[7px] rounded-[4px] border border-dashed border-white/40" />
-        <span className="h-2 w-2 rounded-full bg-accent" />
-      </div>
-      {!compact && <span className="text-[15px] font-semibold tracking-tight">TraceSpace</span>}
-    </div>
+    <span className="flex items-center gap-2.5">
+      <svg viewBox="8 8 48 52" className="h-8 w-8" aria-hidden>
+        <path d="M14 12h28v36H14z" fill="#fff" />
+        <path d="M22 20h28v36H22z" fill="#fff" fillOpacity=".55" stroke="#17212b" strokeWidth="3" />
+        <path d="M29 46c3-14 9-17 14-17" fill="none" stroke="#d8311d" strokeWidth="4" strokeLinecap="round" />
+      </svg>
+      <span className="font-display text-2xl font-semibold">TraceSpace</span>
+    </span>
   );
 }

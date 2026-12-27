@@ -10,7 +10,7 @@ export function describeCameraError(err: unknown): string {
   switch (name) {
     case 'NotAllowedError':
     case 'SecurityError':
-      return 'Camera permission was denied. Allow camera access in your browser settings, then try again. You can still trace using the reference image alone.';
+      return 'Camera permission was denied. Allow camera access in your browser settings, then try again.';
     case 'NotFoundError':
     case 'OverconstrainedError':
       return 'No camera was found on this device.';
@@ -33,6 +33,9 @@ export function useCamera(enabled: boolean, deviceId?: string) {
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [activeId, setActiveId] = useState<string>();
   const [attempt, setAttempt] = useState(0);
+  const trackRef = useRef<MediaStreamTrack | null>(null);
+  const [hasTorch, setHasTorch] = useState(false);
+  const [torch, setTorch] = useState(false);
 
   useEffect(() => {
     if (!enabled) {
@@ -69,7 +72,7 @@ export function useCamera(enabled: boolean, deviceId?: string) {
         track?.addEventListener('ended', () => {
           if (!cancelled) {
             setStatus('error');
-            setError('The camera stopped. Tap "Try again" to restart it.');
+            setError('The camera stopped. Choose "Try again" to restart it.');
           }
         });
 
@@ -78,6 +81,10 @@ export function useCamera(enabled: boolean, deviceId?: string) {
           el.srcObject = s;
           await el.play().catch(() => {});
         }
+        if (cancelled) return;
+        trackRef.current = track ?? null;
+        const caps = track?.getCapabilities?.() as { torch?: boolean } | undefined;
+        setHasTorch(!!caps?.torch);
         setActiveId(track?.getSettings().deviceId);
         setStatus('live');
 
@@ -93,6 +100,9 @@ export function useCamera(enabled: boolean, deviceId?: string) {
     return () => {
       cancelled = true;
       stream?.getTracks().forEach(track => track.stop());
+      trackRef.current = null;
+      setHasTorch(false);
+      setTorch(false);
       if (videoRef.current) videoRef.current.srcObject = null;
     };
   }, [enabled, deviceId, attempt]);
@@ -103,6 +113,17 @@ export function useCamera(enabled: boolean, deviceId?: string) {
     error,
     devices,
     activeId,
+    hasTorch,
+    torch,
+    toggleTorch: async () => {
+      const next = !torch;
+      try {
+        await trackRef.current?.applyConstraints({ advanced: [{ torch: next } as MediaTrackConstraintSet] });
+        setTorch(next);
+      } catch {
+        setHasTorch(false);
+      }
+    },
     retry: () => setAttempt(a => a + 1),
   };
 }

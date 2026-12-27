@@ -5,11 +5,13 @@ interface Props {
   onClick: () => void;
   active?: boolean;
   disabled?: boolean;
-  className?: string;
+  /** Show the label under the icon instead of only on hover. */
+  caption?: string;
   children: ReactNode;
 }
 
-export function IconButton({ label, onClick, active, disabled, className = '', children }: Props) {
+/** Icon control. Colours follow the surface it sits on through currentColor. */
+export function IconButton({ label, onClick, active, disabled, caption, children }: Props) {
   return (
     <button
       type="button"
@@ -18,11 +20,12 @@ export function IconButton({ label, onClick, active, disabled, className = '', c
       title={label}
       onClick={onClick}
       disabled={disabled}
-      className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition active:scale-95 disabled:opacity-35 ${
-        active ? 'bg-accent text-ink-950' : 'text-white/80 hover:bg-white/10'
-      } ${className}`}
+      className={`flex shrink-0 flex-col items-center justify-center gap-1 rounded-md transition-colors disabled:opacity-35 ${
+        caption ? 'min-h-[60px] w-full px-1 text-sm font-medium' : 'h-11 w-11'
+      } ${active ? 'bg-sky text-ink' : 'enabled:hover:bg-sky/25'}`}
     >
       {children}
+      {caption && <span>{caption}</span>}
     </button>
   );
 }

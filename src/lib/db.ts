@@ -1,4 +1,4 @@
-import type { ProjectMeta } from '../types';
+import { DEFAULT_LOOK, DEFAULT_TRANSFORM, type OverlayTransform, type ProjectMeta } from '../types';
 
 /**
  * Thin IndexedDB wrapper. Metadata and image blobs live in separate stores so
@@ -50,10 +50,20 @@ function done(tx: IDBTransaction): Promise<void> {
   });
 }
 
+/** Fills in fields that projects saved by earlier versions do not have. */
+function upgrade(meta: ProjectMeta): ProjectMeta {
+  const { grayscale, ...transform } = meta.transform as OverlayTransform & { grayscale?: boolean };
+  return {
+    ...meta,
+    transform: { ...DEFAULT_TRANSFORM, ...transform },
+    look: { ...DEFAULT_LOOK, ...(grayscale ? { mode: 'gray' as const } : {}), ...meta.look },
+  };
+}
+
 export async function listProjects(): Promise<ProjectMeta[]> {
   const db = await openDb();
   const all = await wrap(db.transaction(META).objectStore(META).getAll() as IDBRequest<ProjectMeta[]>);
-  return all.sort((a, b) => b.updatedAt - a.updatedAt);
+  return all.map(upgrade).sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 export async function getProject(id: string): Promise<{ meta: ProjectMeta; image: Blob } | null> {
@@ -64,7 +74,7 @@ export async function getProject(id: string): Promise<{ meta: ProjectMeta; image
     wrap(tx.objectStore(IMAGES).get(id) as IDBRequest<Blob | undefined>),
   ]);
   if (!meta || !image) return null;
-  return { meta, image };
+  return { meta: upgrade(meta), image };
 }
 
 export async function getImage(id: string): Promise<Blob | null> {

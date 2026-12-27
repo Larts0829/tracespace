@@ -4,17 +4,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: {
-          950: '#0a0a0b',
-          900: '#111113',
-          800: '#18181b',
-        },
-        accent: {
-          DEFAULT: '#e8894a',
-        },
+        // Graphite, non-photo blue and red pencil: the drafting desk.
+        ink: { DEFAULT: '#17212b', soft: '#4a5966', raised: '#25323e' },
+        sky: { DEFAULT: '#a5dcf3', pale: '#dff3fb', line: '#2b8fc4' },
+        red: { DEFAULT: '#d8311d', dark: '#b92513' },
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        sans: ['Barlow', 'system-ui', 'sans-serif'],
+        display: ['"Barlow Condensed"', 'Barlow', 'system-ui', 'sans-serif'],
       },
     },
   },

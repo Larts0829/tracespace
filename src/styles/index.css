@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
@@ -13,74 +13,116 @@ body,
 }
 
 body {
-  @apply bg-ink-950 text-white/90 font-sans antialiased;
+  @apply bg-white font-sans text-base text-ink antialiased;
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior: none;
 }
 
-button:focus-visible {
-  outline: 2px solid rgba(232, 137, 74, 0.75);
+h1,
+h2,
+h3 {
+  @apply font-display font-semibold;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid #2b8fc4;
   outline-offset: 2px;
 }
 
+.on-ink :focus-visible {
+  outline-color: #a5dcf3;
+}
+
+dialog::backdrop {
+  background: rgba(23, 33, 43, 0.55);
+}
+
 @layer components {
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-ink-950 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50;
-    box-shadow: 0 8px 30px -10px rgba(232, 137, 74, 0.65);
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-md px-5 text-[17px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-red {
+    @apply btn bg-red text-white hover:bg-red-dark;
+  }
+  .btn-ink {
+    @apply btn bg-ink text-white hover:bg-ink-raised;
+  }
+  .btn-line {
+    @apply btn border-2 border-ink hover:bg-ink hover:text-white;
+  }
+  .link {
+    @apply inline-flex min-h-[44px] items-center gap-2 font-semibold underline decoration-2 underline-offset-4 hover:decoration-red;
+  }
+  .gutter {
+    padding-left: max(5vw, 18px, env(safe-area-inset-left));
+    padding-right: max(5vw, 18px, env(safe-area-inset-right));
+  }
+  .sheet {
+    background: #fff;
+    box-shadow: 0 1px 0 rgba(23, 33, 43, 0.25), 0 10px 22px -8px rgba(20, 70, 100, 0.45);
   }
 
-  .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 py-3 text-sm font-medium text-white/85 transition hover:bg-white/[0.08] active:scale-[0.98];
+  /* Faint square ruling, like the grid printed on layout paper. */
+  .ruled {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.42) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.42) 1px, transparent 1px);
+    background-size: 28px 28px;
   }
 
-  .btn-ghost-sm {
-    @apply inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-white/65 transition hover:text-white;
+  .slider {
+    @apply block h-11 w-full cursor-pointer appearance-none bg-transparent;
+    touch-action: pan-y;
   }
-
-  .glass {
-    @apply border border-white/10 bg-ink-900/60 backdrop-blur-xl;
-    box-shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.6);
+  .slider::-webkit-slider-runnable-track {
+    @apply h-2 rounded-full;
+    background: linear-gradient(90deg, #2b8fc4 var(--fill), #b9c5ce var(--fill));
   }
-
-  .dotted-grid {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-    background-size: 18px 18px;
+  .slider::-moz-range-track {
+    @apply h-2 rounded-full;
+    background: linear-gradient(90deg, #2b8fc4 var(--fill), #b9c5ce var(--fill));
   }
-
-  .ts-range {
-    @apply h-1.5 w-full cursor-pointer appearance-none rounded-full outline-none disabled:cursor-not-allowed;
-    background: linear-gradient(
-      to right,
-      #e8894a 0%,
-      #e8894a var(--fill, 50%),
-      rgba(255, 255, 255, 0.14) var(--fill, 50%),
-      rgba(255, 255, 255, 0.14) 100%
-    );
+  .slider::-webkit-slider-thumb {
+    @apply -mt-2.5 h-7 w-7 appearance-none rounded-full border-[3px] border-white bg-red;
+    box-shadow: 0 1px 4px rgba(23, 33, 43, 0.5);
   }
-
-  .ts-range::-webkit-slider-thumb {
-    @apply h-5 w-5 cursor-pointer appearance-none rounded-full border-0;
-    background: #f3f1ee;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-  }
-
-  .ts-range::-moz-range-thumb {
-    @apply h-5 w-5 cursor-pointer rounded-full border-0;
-    background: #f3f1ee;
-  }
-
-  .fade-up {
-    animation: fade-up 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  .slider::-moz-range-thumb {
+    @apply h-[22px] w-[22px] rounded-full border-[3px] border-white bg-red;
+    box-shadow: 0 1px 4px rgba(23, 33, 43, 0.5);
   }
 }
 
-@keyframes fade-up {
+/* The hero moth is pencilled in once, on load. */
+.pencil-in path,
+.pencil-in circle,
+.pencil-in ellipse {
+  stroke-dasharray: 1;
+  animation: pencil 2.6s ease-in-out both;
+}
+@keyframes pencil {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    stroke-dashoffset: 1;
   }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    stroke-dashoffset: 0;
+  }
+}
+
+.hold-fill {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.holding .hold-fill {
+  transform: scaleX(1);
+  transition: transform 600ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+  .pencil-in * {
+    stroke-dasharray: none;
   }
 }

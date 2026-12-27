@@ -1,0 +1,10 @@
+{
+  "name": "TraceSpace",
+  "short_name": "TraceSpace",
+  "description": "Trace any picture onto real paper through your phone's camera.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#a5dcf3",
+  "theme_color": "#a5dcf3",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
